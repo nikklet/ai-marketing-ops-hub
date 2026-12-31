@@ -1,0 +1,106 @@
+[
+  {
+    "event_id": "wh-001",
+    "scenario": "valid_high_intent_lead",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 201,
+    "payload": {
+      "idempotency_key": "evt-live-9001",
+      "email": "elena.morales@gridops.io",
+      "company": "GridOps Inc.",
+      "region": "North America",
+      "source": "hubspot_form",
+      "channel": "google_ads",
+      "message": "Looking to automate weekly HubSpot + ad-spend reporting for 4 regional teams."
+    }
+  },
+  {
+    "event_id": "wh-002",
+    "scenario": "valid_support_triage",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 201,
+    "payload": {
+      "idempotency_key": "evt-live-9002",
+      "email": "kenji.watanabe@kuroda.jp",
+      "company": "Kuroda Systems",
+      "region": "APAC",
+      "source": "tally_form",
+      "channel": "organic",
+      "message": "Our CRM webhook keeps returning HTTP 422 when phone numbers are blank."
+    }
+  },
+  {
+    "event_id": "wh-003",
+    "scenario": "duplicate_idempotency_key",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 200,
+    "payload": {
+      "idempotency_key": "evt-w50-001",
+      "email": "rachel.patel@brightledger.com",
+      "company": "Bright Ledger",
+      "region": "North America",
+      "source": "hubspot_form",
+      "channel": "google_ads",
+      "message": "Duplicate replay from upstream webhook retry."
+    }
+  },
+  {
+    "event_id": "wh-004",
+    "scenario": "missing_required_fields_422",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 422,
+    "payload": {
+      "idempotency_key": "evt-live-9004",
+      "company": "Mystery Co",
+      "region": "EMEA",
+      "channel": "meta_ads",
+      "message": "Missing email and source fields — mirrors common live HTTP 422 errors."
+    }
+  },
+  {
+    "event_id": "wh-005",
+    "scenario": "invalid_email_format_422",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 422,
+    "payload": {
+      "idempotency_key": "evt-live-9005",
+      "email": "not-an-email",
+      "company": "Test Corp",
+      "region": "EMEA",
+      "source": "google_forms",
+      "channel": "meta_ads",
+      "message": "Malformed email address should trigger field-level 422 response."
+    }
+  },
+  {
+    "event_id": "wh-006",
+    "scenario": "invalid_api_key_401",
+    "api_key_header": "wrong-key",
+    "expected_http_status": 401,
+    "payload": {
+      "idempotency_key": "evt-live-9006",
+      "email": "ops@example.com",
+      "company": "Unauthorized Sender",
+      "region": "North America",
+      "source": "hubspot_form",
+      "channel": "linkedin_ads",
+      "message": "Must be rejected before validation or LLM routing."
+    }
+  },
+  {
+    "event_id": "wh-007",
+    "scenario": "upstream_crm_timeout_504",
+    "api_key_header": "demo-key-valid",
+    "expected_http_status": 504,
+    "simulate_upstream_error": true,
+    "payload": {
+      "idempotency_key": "evt-live-9007",
+      "email": "vp.ops@meridian.eu",
+      "company": "Meridian Logistics",
+      "region": "EMEA",
+      "source": "webinar",
+      "channel": "linkedin_ads",
+      "message": "Valid payload whose downstream CRM write times out and queues for retry."
+    }
+  }
+]

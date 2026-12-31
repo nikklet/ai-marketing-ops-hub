@@ -1,0 +1,21 @@
+[
+  {"week": "2026-W49", "channel": "google_ads", "sessions": 1610, "bounce_rate": 0.41, "form_starts": 92, "form_submits": 21},
+  {"week": "2026-W49", "channel": "meta_ads", "sessions": 1340, "bounce_rate": 0.56, "form_starts": 74, "form_submits": 19},
+  {"week": "2026-W49", "channel": "linkedin_ads", "sessions": 580, "bounce_rate": 0.38, "form_starts": 48, "form_submits": 12},
+  {"week": "2026-W49", "channel": "organic", "sessions": 2890, "bounce_rate": 0.34, "form_starts": 110, "form_submits": 29},
+
+  {"week": "2026-W50", "channel": "google_ads", "sessions": 1720, "bounce_rate": 0.40, "form_starts": 98, "form_submits": 23},
+  {"week": "2026-W50", "channel": "meta_ads", "sessions": 1410, "bounce_rate": 0.54, "form_starts": 79, "form_submits": 19},
+  {"week": "2026-W50", "channel": "linkedin_ads", "sessions": 612, "bounce_rate": 0.37, "form_starts": 52, "form_submits": 13},
+  {"week": "2026-W50", "channel": "organic", "sessions": 3040, "bounce_rate": 0.33, "form_starts": 118, "form_submits": 31},
+
+  {"week": "2026-W51", "channel": "google_ads", "sessions": 1675, "bounce_rate": 0.42, "form_starts": 95, "form_submits": 21},
+  {"week": "2026-W51", "channel": "meta_ads", "sessions": 1380, "bounce_rate": 0.55, "form_starts": 77, "form_submits": 20},
+  {"week": "2026-W51", "channel": "linkedin_ads", "sessions": 600, "bounce_rate": 0.39, "form_starts": 50, "form_submits": 12},
+  {"week": "2026-W51", "channel": "organic", "sessions": 3180, "bounce_rate": 0.32, "form_starts": 124, "form_submits": 33},
+
+  {"week": "2026-W52", "channel": "google_ads", "sessions": 1760, "bounce_rate": 0.39, "form_starts": 102, "form_submits": 24},
+  {"week": "2026-W52", "channel": "meta_ads", "sessions": 1110, "bounce_rate": 0.74, "form_starts": 38, "form_submits": 8},
+  {"week": "2026-W52", "channel": "linkedin_ads", "sessions": 640, "bounce_rate": 0.36, "form_starts": 55, "form_submits": 14},
+  {"week": "2026-W52", "channel": "organic", "sessions": 3290, "bounce_rate": 0.31, "form_starts": 131, "form_submits": 35}
+]

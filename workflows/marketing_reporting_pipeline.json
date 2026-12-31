@@ -1,0 +1,233 @@
+{
+  "name": "Marketing Multi-System Weekly Reporting Pipeline",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true,
+    "errorWorkflow": "REPLACE_WITH_ERROR_WORKFLOW_ID"
+  },
+  "meta": {
+    "description": "Scheduled multi-system reporting pipeline consolidating CRM, ad spend, and web analytics, running validation + anomaly checks, generating an AI executive brief, and distributing to Google Sheets and Slack."
+  },
+  "nodes": [
+    {
+      "id": "node-schedule",
+      "name": "Weekly Monday 09:00 EST Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 320],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [1],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "node-fetch-crm",
+      "name": "Fetch HubSpot CRM Leads",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 160],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.OPS_HUB_BASE_URL || 'http://localhost:8000'}}/api/sources/crm",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "node-fetch-ads",
+      "name": "Fetch Ad Spend Metrics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 320],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.OPS_HUB_BASE_URL || 'http://localhost:8000'}}/api/sources/ad-spend",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "node-fetch-web",
+      "name": "Fetch Web Analytics",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [440, 480],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "GET",
+        "url": "={{$env.OPS_HUB_BASE_URL || 'http://localhost:8000'}}/api/sources/web-analytics",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "node-merge",
+      "name": "Consolidate Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [700, 320],
+      "parameters": {
+        "mode": "append",
+        "numberInputs": 3
+      }
+    },
+    {
+      "id": "node-validate",
+      "name": "Run SQL Reconciliation & Anomaly Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [940, 320],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.OPS_HUB_BASE_URL || 'http://localhost:8000'}}/api/reports/generate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"week\": \"2026-W52\", \"include_ai_brief\": true}",
+        "options": {
+          "timeout": 15000
+        }
+      }
+    },
+    {
+      "id": "node-gate",
+      "name": "Check Critical Data Errors",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1180, 320],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-errors",
+              "leftValue": "={{$json.quality_summary.error_count}}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "node-slack-alert",
+      "name": "Slack Alert: Data Quality Issue",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 180],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "mode": "name",
+          "value": "#ops-alerts"
+        },
+        "text": "=[DATA QUALITY WARNING] Weekly report ran with {{$json.quality_summary.error_count}} error(s) and {{$json.quality_summary.warning_count}} warning(s). Check Ops Hub dashboard before executive send."
+      }
+    },
+    {
+      "id": "node-slack-report",
+      "name": "Post Executive Brief to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 440],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "mode": "name",
+          "value": "#marketing-leadership"
+        },
+        "text": "={{$json.ai_brief}}"
+      }
+    },
+    {
+      "id": "node-error-trigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [1180, 620],
+      "parameters": {}
+    },
+    {
+      "id": "node-error-slack",
+      "name": "Slack Alert: Workflow Failure",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 620],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "mode": "name",
+          "value": "#ops-alerts"
+        },
+        "text": "=[WORKFLOW FAILED] What: {{$json.execution.error.message}} | Where: {{$json.workflow.name}} -> {{$json.execution.lastNodeExecuted}} | When: {{$now.toISO()}}"
+      }
+    }
+  ],
+  "connections": {
+    "Weekly Monday 09:00 EST Trigger": {
+      "main": [
+        [
+          { "node": "Fetch HubSpot CRM Leads", "type": "main", "index": 0 },
+          { "node": "Fetch Ad Spend Metrics", "type": "main", "index": 0 },
+          { "node": "Fetch Web Analytics", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch HubSpot CRM Leads": {
+      "main": [[{ "node": "Consolidate Sources", "type": "main", "index": 0 }]]
+    },
+    "Fetch Ad Spend Metrics": {
+      "main": [[{ "node": "Consolidate Sources", "type": "main", "index": 1 }]]
+    },
+    "Fetch Web Analytics": {
+      "main": [[{ "node": "Consolidate Sources", "type": "main", "index": 2 }]]
+    },
+    "Consolidate Sources": {
+      "main": [[{ "node": "Run SQL Reconciliation & Anomaly Check", "type": "main", "index": 0 }]]
+    },
+    "Run SQL Reconciliation & Anomaly Check": {
+      "main": [[{ "node": "Check Critical Data Errors", "type": "main", "index": 0 }]]
+    },
+    "Check Critical Data Errors": {
+      "main": [
+        [{ "node": "Slack Alert: Data Quality Issue", "type": "main", "index": 0 }],
+        [{ "node": "Post Executive Brief to Slack", "type": "main", "index": 0 }]
+      ]
+    },
+    "Error Trigger": {
+      "main": [[{ "node": "Slack Alert: Workflow Failure", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {}
+}

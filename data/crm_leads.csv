@@ -1,0 +1,25 @@
+lead_id,idempotency_key,email,company,region,source,channel,stage,deal_value_usd,created_week,created_at
+LD-1001,evt-w49-001,maya.chen@northstarops.io,Northstar Ops,North America,hubspot_form,google_ads,closed_won,4800,2026-W49,2026-12-01T14:12:00Z
+LD-1002,evt-w49-002,david.okoro@heliosgrid.co,Helios Grid,EMEA,tally_form,linkedin_ads,mql,3200,2026-W49,2026-12-02T09:45:00Z
+LD-1003,evt-w49-003,sofia.mendes@verdalabs.com,Verda Labs,EMEA,google_forms,meta_ads,qualified,2400,2026-W49,2026-12-03T16:20:00Z
+LD-1004,evt-w49-004,liam.brooks@kestrelbio.com,Kestrel Bio,North America,webinar,organic,closed_won,6200,2026-W49,2026-12-04T11:05:00Z
+LD-1005,evt-w49-005,yuna.sato@pacificflow.jp,Pacific Flow,APAC,hubspot_form,google_ads,qualified,3900,2026-W49,2026-12-05T03:30:00Z
+LD-1006,evt-w49-006,tomas.novak@balticfreight.eu,Baltic Freight,EMEA,tally_form,meta_ads,new,1800,2026-W49,2026-12-06T12:18:00Z
+LD-1007,evt-w50-001,rachel.patel@brightledger.com,Bright Ledger,North America,hubspot_form,google_ads,closed_won,5500,2026-W50,2026-12-08T15:02:00Z
+LD-1008,evt-w50-002,lucas.meyer@alpinelogistics.de,Alpine Logistics,EMEA,webinar,linkedin_ads,qualified,4100,2026-W50,2026-12-09T10:11:00Z
+LD-1009,evt-w50-003,priya.nair@cloudharbor.sg,Cloud Harbor,APAC,tally_form,meta_ads,mql,2700,2026-W50,2026-12-10T06:40:00Z
+LD-1010,evt-w50-004,omar.farooq@crescenthealth.io,Crescent Health,EMEA,google_forms,organic,closed_won,4400,2026-W50,2026-12-11T13:55:00Z
+LD-1011,evt-w50-005,hannah.kim@ridgeanalytics.com,Ridge Analytics,North America,hubspot_form,linkedin_ads,mql,7200,2026-W50,2026-12-12T17:22:00Z
+LD-1012,evt-w50-006,noah.williams@civicpulse.org,Civic Pulse,North America,tally_form,meta_ads,new,1500,2026-W50,2026-12-13T19:08:00Z
+LD-1013,evt-w51-001,claire.dubois@lumenworks.fr,Lumen Works,EMEA,hubspot_form,google_ads,closed_won,5100,2026-W51,2026-12-15T08:47:00Z
+LD-1014,evt-w51-002,ethan.ross@signalstack.io,Signal Stack,North America,tally_form,linkedin_ads,qualified,6800,2026-W51,2026-12-16T14:33:00Z
+LD-1015,evt-w51-003,anika.sharma@metrofreight.in,Metro Freight,APAC,google_forms,google_ads,mql,3600,2026-W51,2026-12-17T05:19:00Z
+LD-1016,evt-w51-004,daniel.gomez@solarisag.es,Solaris Ag,EMEA,webinar,organic,closed_won,4900,2026-W51,2026-12-18T11:44:00Z
+LD-1017,evt-w51-005,mei.lin@harborpoint.au,Harbor Point,APAC,hubspot_form,meta_ads,qualified,2900,2026-W51,2026-12-19T02:27:00Z
+LD-1018,evt-w51-006,grace.adeyemi@fieldmetric.ng,FieldMetric,EMEA,tally_form,google_ads,new,2100,2026-W51,2026-12-20T10:03:00Z
+LD-1019,evt-w52-001,jacob.turner@vertexcrm.com,Vertex CRM,,hubspot_form,google_ads,mql,3400,2026-W52,2026-12-22T15:10:00Z
+LD-1020,evt-w52-002,nina.berg@nordicgrid.se,Nordic Grid,EMEA,webinar,linkedin_ads,closed_won,5900,2026-W52,2026-12-23T09:38:00Z
+LD-1021,evt-w52-003,samuel.cho@coreforge.kr,Core Forge,APAC,tally_form,google_ads,qualified,4300,2026-W52,2026-12-24T04:15:00Z
+LD-1022,evt-w52-004,olivia.hart@beaconpay.com,Beacon Pay,North America,hubspot_form,google_ads,closed_won,6400,2026-W52,2026-12-25T16:50:00Z
+LD-1023,evt-w52-005,mateo.silva@andestech.cl,Andes Tech,North America,google_forms,meta_ads,new,1600,2026-W52,2026-12-26T13:20:00Z
+LD-1024,evt-w50-001,rachel.patel@brightledger.com,Bright Ledger,North America,hubspot_form,google_ads,closed_won,5500,2026-W52,2026-12-27T10:05:00Z

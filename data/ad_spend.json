@@ -1,0 +1,17 @@
+[
+  {"week": "2026-W49", "channel": "google_ads", "region": "North America", "spend_usd": 2400.00, "impressions": 48200, "clicks": 1680, "reported_conversions": 18},
+  {"week": "2026-W49", "channel": "meta_ads", "region": "EMEA", "spend_usd": 1750.00, "impressions": 64000, "clicks": 1420, "reported_conversions": 19},
+  {"week": "2026-W49", "channel": "linkedin_ads", "region": "EMEA", "spend_usd": 2100.00, "impressions": 22500, "clicks": 610, "reported_conversions": 11},
+
+  {"week": "2026-W50", "channel": "google_ads", "region": "North America", "spend_usd": 2550.00, "impressions": 51100, "clicks": 1790, "reported_conversions": 20},
+  {"week": "2026-W50", "channel": "meta_ads", "region": "APAC", "spend_usd": 1820.00, "impressions": 66300, "clicks": 1485, "reported_conversions": 18},
+  {"week": "2026-W50", "channel": "linkedin_ads", "region": "North America", "spend_usd": 2200.00, "impressions": 24000, "clicks": 645, "reported_conversions": 12},
+
+  {"week": "2026-W51", "channel": "google_ads", "region": "EMEA", "spend_usd": 2480.00, "impressions": 49800, "clicks": 1735, "reported_conversions": 19},
+  {"week": "2026-W51", "channel": "meta_ads", "region": "APAC", "spend_usd": 1790.00, "impressions": 65100, "clicks": 1440, "reported_conversions": 19},
+  {"week": "2026-W51", "channel": "linkedin_ads", "region": "North America", "spend_usd": 2150.00, "impressions": 23400, "clicks": 630, "reported_conversions": 11},
+
+  {"week": "2026-W52", "channel": "google_ads", "region": "APAC", "spend_usd": 2610.00, "impressions": 52400, "clicks": 1810, "reported_conversions": 21},
+  {"week": "2026-W52", "channel": "meta_ads", "region": "EMEA", "spend_usd": 3950.00, "impressions": 91200, "clicks": 1190, "reported_conversions": 7},
+  {"week": "2026-W52", "channel": "linkedin_ads", "region": "EMEA", "spend_usd": 2280.00, "impressions": 24800, "clicks": 670, "reported_conversions": 13}
+]

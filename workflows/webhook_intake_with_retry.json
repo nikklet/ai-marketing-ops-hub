@@ -1,0 +1,206 @@
+{
+  "name": "Webhook Intake, Auth, HTTP 422 Validation & AI Triage",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "meta": {
+    "description": "Authenticated webhook intake pipeline enforcing API-key verification, field-level validation (returning structured HTTP 422 errors), idempotency duplicate detection, AI lead/ticket classification, retry-safe CRM sync, and Slack failure alerting."
+  },
+  "nodes": [
+    {
+      "id": "wh-trigger",
+      "name": "Incoming Lead Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [180, 320],
+      "webhookId": "ai-ops-lead-intake",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "wh-auth",
+      "name": "Verify API Key",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [420, 320],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-apikey",
+              "leftValue": "={{$json.headers['x-api-key']}}",
+              "rightValue": "={{$env.OPS_WEBHOOK_API_KEY || 'demo-key-valid'}}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "wh-401",
+      "name": "Respond 401 Unauthorized",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [680, 140],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"error\": \"unauthorized\", \"message\": \"Missing or invalid X-API-Key header\"}",
+        "options": {
+          "responseCode": 401
+        }
+      }
+    },
+    {
+      "id": "wh-validate",
+      "name": "Validate Required Fields & Email",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [680, 360],
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst errors = [];\nconst required = ['idempotency_key', 'email', 'source'];\nfor (const field of required) {\n  if (!body[field] || String(body[field]).trim() === '') {\n    errors.push({ field, reason: 'missing_required_field' });\n  }\n}\nif (body.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(body.email)) {\n  errors.push({ field: 'email', reason: 'invalid_email_format' });\n}\nreturn [{ json: { valid: errors.length === 0, errors, payload: body } }];"
+      }
+    },
+    {
+      "id": "wh-is-valid",
+      "name": "Payload Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [920, 360],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "cond-valid",
+              "leftValue": "={{$json.valid}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "wh-422",
+      "name": "Respond 422 Validation Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1180, 520],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify({ error: 'unprocessable_entity', details: $json.errors })}}",
+        "options": {
+          "responseCode": 422
+        }
+      }
+    },
+    {
+      "id": "wh-ingest",
+      "name": "Dedupe, AI Triage & Persist",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1180, 280],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 1500,
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.OPS_HUB_BASE_URL || 'http://localhost:8000'}}/api/webhooks/lead",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{$env.OPS_WEBHOOK_API_KEY || 'demo-key-valid'}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{JSON.stringify($json.payload)}}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "wh-201",
+      "name": "Respond 201 Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1440, 280],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{JSON.stringify($json)}}",
+        "options": {
+          "responseCode": 201
+        }
+      }
+    },
+    {
+      "id": "wh-slack-422",
+      "name": "Log 422 to Slack Ops Channel",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1440, 520],
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "mode": "name",
+          "value": "#ops-alerts"
+        },
+        "text": "=[HTTP 422] What: Invalid webhook payload ({{JSON.stringify($json.errors)}}) | Where: Webhook Intake -> Validate Required Fields | When: {{$now.toISO()}}"
+      }
+    }
+  ],
+  "connections": {
+    "Incoming Lead Webhook": {
+      "main": [[{ "node": "Verify API Key", "type": "main", "index": 0 }]]
+    },
+    "Verify API Key": {
+      "main": [
+        [{ "node": "Validate Required Fields & Email", "type": "main", "index": 0 }],
+        [{ "node": "Respond 401 Unauthorized", "type": "main", "index": 0 }]
+      ]
+    },
+    "Validate Required Fields & Email": {
+      "main": [[{ "node": "Payload Valid?", "type": "main", "index": 0 }]]
+    },
+    "Payload Valid?": {
+      "main": [
+        [{ "node": "Dedupe, AI Triage & Persist", "type": "main", "index": 0 }],
+        [
+          { "node": "Respond 422 Validation Error", "type": "main", "index": 0 },
+          { "node": "Log 422 to Slack Ops Channel", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Dedupe, AI Triage & Persist": {
+      "main": [[{ "node": "Respond 201 Accepted", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {}
+}
